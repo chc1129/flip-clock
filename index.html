@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>パタパタ時計</title>
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--wall:light-dark(#2b7f8c,#0e2f38);--ring:light-dark(#378c99,#143a44);
+--shelf:light-dark(#7a4526,#3a2116);--edge:light-dark(#a5653b,#573322);
+--case:light-dark(#f4692e,#c94d1c);--case2:light-dark(#d64c17,#97350f);--shine:light-dark(#ffa072,#e8743f);
+--btn:light-dark(#fff3e2,#f0dcc3);--ink:#2c170c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+#room{min-height:100%;display:flex;flex-direction:column;background:
+ radial-gradient(circle at 50% 50%,transparent 0 22px,var(--ring) 22px 34px,transparent 34px 46px,var(--ring) 46px 58px,transparent 58px) 50% 0/124px 124px var(--wall)}
+main{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:32px 16px 0}
+#clock{--w:min(100%,1040px,125vh);width:var(--w);container-type:inline-size;position:relative;z-index:1}
+#clock.two{--w:min(100%,900px,98vh)}
+.case{position:relative;padding:4.6cqw 4.6cqw 5cqw;border-radius:7cqw 7cqw 4cqw 4cqw;
+ background:linear-gradient(var(--case) 60%,var(--case2));
+ box-shadow:inset 0 .7cqw 0 var(--shine),inset 0 -1cqw 0 rgb(0 0 0/.18),1.6cqw 0 0 -.4cqw var(--case2)}
+.win{padding:2.4cqw;border-radius:3.4cqw;background:#17130f;box-shadow:0 0 0 .7cqw var(--case2),inset 0 1cqw 1.6cqw #000}
+.row{display:flex;gap:1.8cqw;justify-content:center}
+#date{margin-top:2cqw}
+.feet{display:flex;justify-content:space-between;padding:0 11cqw}
+.feet i{width:11cqw;height:2.4cqw;background:#2a1a12;border-radius:0 0 1cqw 1cqw}
+.f{--r:1;--s:84cqw;flex:1;aspect-ratio:var(--r);container-type:inline-size;position:relative}
+#date .f{--r:2.7;--s:26cqw}
+.f[hidden]{display:none}
+.h{position:absolute;inset:0 0 auto;height:50%;overflow:hidden;background:linear-gradient(#3a3632,#2b2825);border-radius:5cqw 5cqw 0 0;color:#fbf6ea;backface-visibility:hidden}
+.h.lo{inset:auto 0 0;background:linear-gradient(#262320,#33302c);border-radius:0 0 5cqw 5cqw}
+.h b{position:absolute;inset:0 0 auto;height:200%;display:flex;align-items:center;justify-content:center;
+ font:600 var(--s)/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#date .h b{font-family:"Barlow Condensed","Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700}
+.lo b{top:-100%}
+.up.mv{transform-origin:50% 100%;visibility:hidden}.lo.mv{transform-origin:50% 0;visibility:hidden}
+.f::after{content:"";position:absolute;inset:calc(50% - max(1px,.6cqw)) 0 auto;height:max(2px,1.2cqw);background:#0c0a08;z-index:3}
+.f::before{content:"";position:absolute;z-index:4;top:42%;height:16%;left:0;right:0;pointer-events:none;
+ background:linear-gradient(#a89f92,#5d564d) 0 0/3cqw 100% no-repeat,linear-gradient(#a89f92,#5d564d) 100% 0/3cqw 100% no-repeat}
+footer{position:relative;background:var(--shelf);border-top:16px solid var(--edge);padding:22px 16px 26px;color:#fff3e2}
+footer::before{content:"";position:absolute;top:-16px;height:10px;left:50%;width:min(84%,900px);transform:translateX(-50%);background:rgb(0 0 0/.28);border-radius:0 0 50% 50%}
+footer>div{max-width:1040px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:44px;padding:0 16px;border:2px solid var(--btn);border-radius:22px;background:none;color:var(--btn);font:inherit;font-weight:700;cursor:pointer}
+button[aria-pressed=true]{background:var(--btn);color:var(--ink)}
+button:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
+#date .f::after{height:1px;inset:50% 0 auto}
+@media(orientation:portrait){footer{flex:.55 0 auto}main{flex:1 0 auto}}
+#note{display:none;margin:0;flex-basis:100%;font-size:14px}
+#room:fullscreen{overflow:auto}
+#room.idle{cursor:none}#room.idle footer>div{opacity:0}
+footer>div{transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){#note{display:block}footer>div{transition:none}}
+</style></head><body>
+<div id="room">
+<main><div id="clock" role="timer" aria-live="off">
+ <div class="case" aria-hidden="true"><div class="win">
+  <div class="row"><div class="f" id="hh"></div><div class="f" id="mm"></div><div class="f" id="ss"></div></div>
+  <div class="row" id="date"><div class="f" id="ap"></div><div class="f" id="mo"></div><div class="f" id="dd"></div><div class="f" id="wd"></div></div>
+ </div></div>
+ <div class="feet"><i></i><i></i></div>
+</div></main>
+<footer><div><h1>パタパタ時計</h1>
+<nav aria-label="表示の設定">
+<button id="b24">24時間</button><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
+</nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きを省いています。</p></div></footer>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),room=$('room');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let set={h24:true,sec:true};
+try{set={...set,...JSON.parse(localStorage.getItem('flipclock')||'{}')}}catch{}
+let snd=false,ac=null,buf=null;
+
+// 1枚の板 = 奥の上下2枚 + 動く上下2枚
+const flaps={};
+for(const id of['hh','mm','ss','ap','mo','dd','wd']){
+  const el=$(id);
+  el.innerHTML=['up','lo','up mv','lo mv'].map(c=>`<div class="h ${c}"><b></b></div>`).join('');
+  const p=[...el.children];
+  flaps[id]={p,t:p.map(x=>x.firstChild),v:null,an:[]};
+}
+function show(id,v){
+  const f=flaps[id],old=f.v;
+  if(v===old)return false;
+  f.v=v;f.an.forEach(a=>a.cancel());f.an=[];
+  const[up,lo,mu,ml]=f.t;
+  up.textContent=v;
+  if(old===null||still.matches||$(id).hidden||document.hidden){lo.textContent=v;return false}
+  lo.textContent=old;mu.textContent=old;ml.textContent=v;
+  const P='perspective(900px) ';
+  const a=f.p[2].animate([{transform:P+'rotateX(0)',filter:'brightness(1)',visibility:'visible'},{transform:P+'rotateX(-90deg)',filter:'brightness(.45)',visibility:'visible'}],{duration:210,easing:'cubic-bezier(.5,0,.9,.6)'});
+  const b=f.p[3].animate([{transform:P+'rotateX(90deg)',filter:'brightness(1.5)',visibility:'visible'},{transform:P+'rotateX(0)',filter:'brightness(1)',visibility:'visible',offset:.62},{transform:P+'rotateX(14deg)',visibility:'visible',offset:.8},{transform:P+'rotateX(0)',visibility:'visible'}],{duration:300,delay:210,easing:'linear'});
+  b.onfinish=()=>{lo.textContent=v};
+  f.an=[a,b];
+  return true;
+}
+function clack(vol){
+  if(!snd||!ac)return;
+  if(!buf){buf=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.14))}
+  const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;q.type='bandpass';q.frequency.value=1700;q.Q.value=.8;g.gain.value=vol;
+  s.connect(q).connect(g).connect(ac.destination);s.start(ac.currentTime+.38);
+}
+const two=n=>String(n).padStart(2,'0');
+function render(){
+  const d=new Date(),h=d.getHours(),m=d.getMinutes();
+  const big=[show('hh',set.h24?two(h):String(h%12||12)),show('mm',two(m)),show('ap',h<12?'午前':'午後'),show('mo',d.getMonth()+1+'月'),show('dd',d.getDate()+'日'),show('wd','日月火水木金土'[d.getDay()]+'曜日')].some(Boolean);
+  const s=show('ss',two(d.getSeconds()));
+  if(big)clack(.9);else if(s)clack(.35);
+  const l=`${d.getMonth()+1}月${d.getDate()}日 ${h}時${m}分`;
+  if($('clock').ariaLabel!==l)$('clock').ariaLabel=l;
+}
+function apply(){
+  $('ss').hidden=!set.sec;$('ap').hidden=set.h24;$('clock').classList.toggle('two',!set.sec);
+  $('b24').setAttribute('aria-pressed',set.h24);$('bsec').setAttribute('aria-pressed',set.sec);$('bsnd').setAttribute('aria-pressed',snd);
+  try{localStorage.setItem('flipclock',JSON.stringify(set))}catch{}
+  render();
+}
+$('b24').onclick=()=>{set.h24=!set.h24;apply()};
+$('bsec').onclick=()=>{set.sec=!set.sec;apply()};
+$('bsnd').onclick=()=>{snd=!snd;try{ac??=new AudioContext();ac.resume()}catch{snd=false}apply()};
+$('bfull').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await room.requestFullscreen()}catch{$('bfull').textContent='全画面にできません'}};
+if(!document.fullscreenEnabled)$('bfull').hidden=true;
+let idle;
+function wake(){room.classList.remove('idle');clearTimeout(idle);if(document.fullscreenElement)idle=setTimeout(()=>room.classList.add('idle'),3000)}
+document.addEventListener('fullscreenchange',()=>{$('bfull').textContent=document.fullscreenElement?'全画面を終わる':'全画面';wake()});
+for(const e of['pointermove','pointerdown','keydown'])document.addEventListener(e,wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+apply();
+(function tick(){setTimeout(()=>{render();tick()},1000-Date.now()%1000+4)})();
+}
+</script></body></html>
