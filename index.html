@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロな置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フチの色は9色、フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DotGothic16&family=Inter:wght@700&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho:wght@700&family=Yusei+Magic&display=swap&text=0123456789%E6%9C%88%E6%97%A5%E6%9B%9C%E7%81%AB%E6%B0%B4%E6%9C%A8%E9%87%91%E5%9C%9F%E5%8D%88%E5%89%8D%E5%BE%8CAMP">
@@ -44,7 +44,7 @@ main{background:50% 25%/cover no-repeat;grid-row:1/3;display:grid;grid-template-
  background:linear-gradient(#a89f92,#5d564d) 0 0/3cqw 100% no-repeat,linear-gradient(#a89f92,#5d564d) 100% 0/3cqw 100% no-repeat}
 footer{position:relative;background:var(--shelf);border-top:16px solid var(--edge);padding:22px 16px 26px;color:#fff3e2}
 footer::before{content:"";position:absolute;top:-16px;height:10px;left:50%;width:min(84%,900px);transform:translateX(-50%);background:rgb(0 0 0/.28);border-radius:0 0 50% 50%}
-footer>div{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer>div{max-width:1600px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
 nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
 #bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
@@ -59,9 +59,9 @@ select{appearance:none;min-height:44px;padding:0 36px 0 16px;border:2px solid va
 option{background:#fff3e2;color:#2c170c}
 button:focus-visible,select:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
 #date .f::after{height:1px;inset:50% 0 auto}
-@media(min-width:1241px) and (max-width:1479px){#bg p{min-width:8.5em}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+@media(min-width:1241px) and (max-width:1699px){#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media(max-width:1240px){#clock{--foot:178px}footer>div,nav,#bg,#bgs{justify-content:center}}
-@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#bgs{gap:6px}#bgs button{width:46px}}
+@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#bgs{gap:6px}#bgs button{width:46px}select{padding:0 30px 0 12px;background-position:right 11px center}}
 @media(max-height:500px){#clock{width:min(100%,108vh)}#clock.two{width:min(100%,86vh)}#room{grid-template-rows:18vh auto minmax(min-content,1fr)}}
 #bspin{background:#ffd257;border-color:#ffd257;color:var(--ink)}
 #bspin:active{transform:translateY(2px)}
@@ -83,14 +83,14 @@ footer>div{transition:opacity .4s}
 <footer><div><h1>パタパタ時計</h1>
 <div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div></div>
 <nav aria-label="表示の設定">
-<button id="bspin">パタパタする</button><select id="hfmt" aria-label="時刻の表し方"><option value="24">24時間</option><option value="ja">午前/午後</option><option value="en">AM/PM</option></select><select id="ffont" aria-label="数字のフォント"></select><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
+<button id="bspin">パタパタする</button><select id="fcase" aria-label="フチの色"></select><select id="hfmt" aria-label="時刻の表し方"><option value="24">24時間</option><option value="ja">午前/午後</option><option value="en">AM/PM</option></select><select id="ffont" aria-label="数字のフォント"></select><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
 </nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きと「パタパタする」ボタンを省いています。</p></div></footer>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i),room=$('room');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let set={h24:true,en:false,sec:true,bg:'retro',font:'std'};
+let set={h24:true,en:false,sec:true,bg:'retro',font:'std',edge:'orange'};
 try{set={...set,...JSON.parse(localStorage.getItem('flipclock')||'{}')}}catch{}
 let snd=false,ac=null,buf=null;
 
@@ -141,6 +141,17 @@ function paint(){
   for(const k of['shelf','edge'])c[k]?room.style.setProperty('--'+k,c[k]):room.style.removeProperty('--'+k);
   $('bgname').textContent=c.name;
   for(const x of scenes)x.btn.setAttribute('aria-pressed',x===c);
+}
+
+// フチの色: 影と光はCSSのcolor-mixで作る(オレンジはCSSの初期値)
+const cases=[['orange','オレンジ'],['red','赤','#d32f36'],['pink','ピンク','#f28bab'],['yellow','黄色','#f5bf2b'],['green','緑','#3f8f5a'],['sky','水色','#6cc1d9'],['navy','紺','#2f4680'],['white','白','#f4efe4'],['black','黒','#36363b']];
+$('fcase').innerHTML=cases.map(([id,n])=>`<option value="${id}">フチ: ${n}</option>`).join('');
+$('fcase').onchange=e=>{set.edge=e.target.value;apply()};
+function setCase(){
+  const[id,,c]=cases.find(x=>x[0]===set.edge)||cases[0],st=$('clock').style;
+  const mix=(k,to)=>`color-mix(in srgb,var(--case) ${k}%,${to})`;
+  for(const[k,v]of[['case',`light-dark(${c},color-mix(in srgb,${c} 84%,black))`],['case2',mix(76,'black')],['shine',mix(60,'white')]])c?st.setProperty('--'+k,v):st.removeProperty('--'+k);
+  $('fcase').value=id;
 }
 
 // フォント: sizeは板の幅に対する文字の大きさ、dyは上下位置の補正
@@ -238,7 +249,7 @@ function spin(){
 }
 $('bspin').onclick=spin;
 function apply(){
-  paint();setFont();
+  paint();setFont();setCase();
   $('ss').hidden=!set.sec;$('ap').hidden=set.h24;$('clock').classList.toggle('two',!set.sec);
   $('hfmt').value=set.h24?'24':set.en?'en':'ja';$('bsec').setAttribute('aria-pressed',set.sec);$('bsnd').setAttribute('aria-pressed',snd);
   try{localStorage.setItem('flipclock',JSON.stringify(set))}catch{}
