@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -14,9 +14,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--wall);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-#room{min-height:100%;display:flex;flex-direction:column;background:
- radial-gradient(circle at 50% 50%,transparent 0 22px,var(--ring) 22px 34px,transparent 34px 46px,var(--ring) 46px 58px,transparent 58px) 50% 0/124px 124px var(--wall)}
-main{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:32px 16px 0}
+#room{min-height:100%;display:flex;flex-direction:column}
+.retro{background:radial-gradient(closest-side circle,transparent 0 35%,var(--ring) 35% 55%,transparent 55% 74%,var(--ring) 74% 94%,transparent 94%) 50% 0/var(--tile,124px) var(--tile,124px) var(--wall)}
+main{background:50% 25%/cover no-repeat;flex:1;display:flex;align-items:flex-end;justify-content:center;padding:32px 16px 0}
 #clock{--w:min(100%,1040px,125vh);width:var(--w);container-type:inline-size;position:relative;z-index:1}
 #clock.two{--w:min(100%,900px,98vh)}
 .case{position:relative;padding:4.6cqw 4.6cqw 5cqw;border-radius:7cqw 7cqw 4cqw 4cqw;
@@ -44,7 +44,12 @@ footer{position:relative;background:var(--shelf);border-top:16px solid var(--edg
 footer::before{content:"";position:absolute;top:-16px;height:10px;left:50%;width:min(84%,900px);transform:translateX(-50%);background:rgb(0 0 0/.28);border-radius:0 0 50% 50%}
 footer>div{max-width:1040px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
-nav{display:flex;flex-wrap:wrap;gap:8px}
+nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
+#bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#bg p{margin:0;min-width:9em}
+#bgs button{width:50px;padding:0;border-radius:10px;background:50% 60%/cover no-repeat;--tile:22px}
+#bgs button.retro{background:radial-gradient(closest-side circle,transparent 0 35%,var(--ring) 35% 55%,transparent 55% 74%,var(--ring) 74% 94%,transparent 94%) 50% 50%/22px 22px var(--wall)}
+#bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--shelf),0 0 0 6px #ffd257}
 button{min-height:44px;padding:0 16px;border:2px solid var(--btn);border-radius:22px;background:none;color:var(--btn);font:inherit;font-weight:700;cursor:pointer}
 button[aria-pressed=true]{background:var(--btn);color:var(--ink)}
 button:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
@@ -65,6 +70,7 @@ footer>div{transition:opacity .4s}
  <div class="feet"><i></i><i></i></div>
 </div></main>
 <footer><div><h1>パタパタ時計</h1>
+<div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div></div>
 <nav aria-label="表示の設定">
 <button id="b24">24時間</button><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
 </nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きを省いています。</p></div></footer>
@@ -73,9 +79,58 @@ footer>div{transition:opacity .4s}
 {
 const $=i=>document.getElementById(i),room=$('room');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let set={h24:true,sec:true};
+let set={h24:true,sec:true,bg:'retro'};
 try{set={...set,...JSON.parse(localStorage.getItem('flipclock')||'{}')}}catch{}
 let snd=false,ac=null,buf=null;
+
+// 背景: それぞれ1600×900のSVG。棚の色も背景に合わせて変える
+let seed=7;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(b-a)*seed/2147483647};
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const grad=(id,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((x,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+const sky='<rect width="1600" height="900" fill="url(#s)"/>';
+const cloud=(x,y,k,c)=>`<path transform="translate(${x} ${y}) scale(${k})" fill="${c}" d="M0 40a30 30 0 0 1 32-30A46 46 0 0 1 118-4a36 36 0 0 1 58 18 26 26 0 0 1 24 26z"/>`;
+const pine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="#4b3a33" d="M-8-20h16V6H-8z"/><path fill="#2f6470" d="M0-190 38-120H20l36 56H34l38 50H-72l38-50h-22l36-56h-18z"/><path fill="#f7fbfd" d="M0-190 38-120 14-132 0-118-16-132-38-120zM-20-104-56-64l30-8 20 12 22-12 40 8-36-40-20 14z"/></g>`;
+const bloom=(x,y,k,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${many(5,i=>`<path transform="rotate(${i*72})" fill="${i%2?'#ffc9d8':'#ffdbe5'}" d="M0 0C-16-10-15-28-5-32L0-27 5-32C15-28 16-10 0 0z"/>`)}<circle r="5" fill="#d9486f"/></g>`;
+const twig=(flip)=>{
+  const pts=[[40,70],[110,92],[180,84],[250,120],[320,112],[390,140],[455,128],[520,150],[90,190],[130,260],[150,340],[110,420],[60,150],[215,60],[345,75],[480,95],[60,300],[170,200]];
+  return `<g transform="${flip?'translate(1600 0) scale(-1 1)':''}"><path fill="none" stroke="#5b3a31" stroke-linecap="round" stroke-width="20" d="M-20 40C120 70 200 100 330 110"/><path fill="none" stroke="#5b3a31" stroke-linecap="round" stroke-width="9" d="M300 108C390 112 450 140 540 138M40 60C110 160 140 240 130 420M180 90C230 70 260 60 300 48"/>${pts.map(([x,y])=>many(3,()=>bloom(x+rnd(-26,26),y+rnd(-24,24),rnd(.7,1.15),rnd(0,72)))).join('')}</g>`};
+const scenes=[
+ {id:'retro',name:'レトロ'},
+ {id:'sunset',name:'夕暮れの海',shelf:'#43274b',edge:'#6d4168',draw:()=>grad('s','#3a3a78','#8a4b8c','#e2728a','#ffc08a')+grad('w','#a8557f','#3b2f66')+sky+
+  '<circle cx="1090" cy="150" r="92" fill="#ffe6ad"/>'+cloud(120,120,1.7,'#f29aa0')+cloud(860,150,1.5,'#f7a79c')+cloud(1270,250,1.4,'#f5a59c')+cloud(520,60,1.1,'#b8649a')+cloud(-60,330,1.5,'#ffc0a0')+
+  '<path fill="url(#w)" d="M0 560h1600v340H0z"/><path fill="#5a3a70" d="M0 560c60-50 120-64 190-40 40-34 90-20 120 40zM1600 560h-250c50-30 90-70 150-62 40 4 70 20 100 34z"/>'+
+  many(46,i=>{const y=585+i*6.6;return`<rect x="${rnd(0,1500)}" y="${y}" width="${rnd(40,150)}" height="4" rx="2" fill="#ffc79a" opacity="${rnd(.25,.7)}"/>`})},
+ {id:'stars',name:'星空',shelf:'#1d2138',edge:'#343a5c',draw:()=>grad('s','#0b1033','#1f2a63','#4a4f94')+sky+
+  many(170,()=>`<circle cx="${rnd(0,1600)}" cy="${rnd(0,620)}" r="${rnd(.8,3.2)}" fill="${rnd(0,1)>.8?'#ffe3a6':'#fff'}" opacity="${rnd(.45,1)}"/>`)+
+  '<path fill="#ffeeb8" d="M1070 40a72 72 0 1 0 62 108 62 62 0 0 1-62-108z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" d="M520 60 400 112"/>'+
+  '<path fill="#2b3470" d="M0 640 150 470 290 620 420 520 700 700 1000 540 1220 660 1420 440 1600 610V900H0z"/><path fill="#161c45" d="M0 760C120 660 220 640 380 720S760 800 960 730 1380 620 1600 720V900H0z"/>'},
+ {id:'snow',name:'雪の日',shelf:'#3d5866',edge:'#e9f3f7',draw:()=>grad('s','#6fa3bd','#a9cddc','#dcebf0')+sky+
+  '<path fill="#c3dbe5" d="M0 560C200 420 330 470 520 540S900 430 1130 520 1450 430 1600 500V900H0z"/><path fill="#f4f9fb" d="M0 720C180 620 380 660 640 720S1280 640 1600 700V900H0z"/>'+
+  pine(70,770,1.5)+pine(205,800,1)+pine(1500,790,1.6)+pine(1385,810,.95)+
+  many(120,()=>`<circle cx="${rnd(0,1600)}" cy="${rnd(0,880)}" r="${rnd(2.5,8)}" fill="#fff" opacity="${rnd(.65,1)}"/>`)},
+ {id:'sakura',name:'桜',shelf:'#6b3f3a',edge:'#96605a',draw:()=>grad('s','#7fc4e4','#c5e6f2','#fdeef0')+sky+
+  '<path fill="#8fb4d6" d="M-100 900 180 520 300 520 700 900z"/><path fill="#fff" d="M180 520h120l64 62-40-10-34 34-44-32-46 36-22-40-46 8z"/>'+cloud(620,40,1.2,'#fff')+cloud(960,96,.9,'#fff')+
+  twig(false)+twig(true)+many(46,()=>`<path transform="translate(${rnd(0,1600)} ${rnd(40,860)}) rotate(${rnd(0,360)}) scale(${rnd(.6,1.1)})" fill="#ffb8cc" d="M0 0C-10-7-9-20 0-24 9-20 10-7 0 0z"/>`)},
+ {id:'shoji',name:'障子',shelf:'#5c5a34',edge:'#2e211a',draw:()=>grad('s','#fff6df','#f6e2b8')+sky+
+  '<g fill="#8fa38a" opacity=".38"><path d="M1330 900C1350 640 1340 420 1385 60l14 2C1362 430 1372 650 1352 900z"/>'+
+  [[1385,120,-28],[1380,190,30],[1368,280,-24],[1362,360,34],[1356,470,-30],[1352,560,28]].map(([x,y,a])=>many(3,i=>`<path transform="translate(${x} ${y}) rotate(${a+(a>0?1:-1)*(38+i*26)})" d="M0 0C14-40 14-90 0-150-14-90-14-40 0 0z"/>`)).join('')+'</g>'+
+  '<g fill="#6b452d">'+many(17,i=>`<rect x="${i*100-4}" width="8" height="900"/>`)+many(7,i=>`<rect y="${i*140+20}" width="1600" height="8"/>`)+'</g><g fill="#4a2e1e">'+many(3,i=>`<rect x="${i*800-22}" width="44" height="900"/>`)+'<rect width="1600" height="24"/></g>'}
+];
+for(const c of scenes){
+  if(c.draw)c.img=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">${c.draw()}</svg>`)}")`;
+  const b=c.btn=document.createElement('button');
+  b.id='bg-'+c.id;b.title=c.name;b.setAttribute('aria-label',c.name);
+  if(c.img)b.style.backgroundImage=c.img;else b.className='retro';
+  b.onclick=()=>{set.bg=c.id;apply()};
+  $('bgs').append(b);
+}
+function paint(){
+  const c=scenes.find(x=>x.id===set.bg)||scenes[0],m=document.querySelector('main');
+  m.className=c.img?'':'retro';m.style.backgroundImage=c.img||'';
+  for(const k of['shelf','edge'])c[k]?room.style.setProperty('--'+k,c[k]):room.style.removeProperty('--'+k);
+  $('bgname').textContent=c.name;
+  for(const x of scenes)x.btn.setAttribute('aria-pressed',x===c);
+}
 
 // 1枚の板 = 奥の上下2枚 + 動く上下2枚
 const flaps={};
@@ -117,6 +172,7 @@ function render(){
   if($('clock').ariaLabel!==l)$('clock').ariaLabel=l;
 }
 function apply(){
+  paint();
   $('ss').hidden=!set.sec;$('ap').hidden=set.h24;$('clock').classList.toggle('two',!set.sec);
   $('b24').setAttribute('aria-pressed',set.h24);$('bsec').setAttribute('aria-pressed',set.sec);$('bsnd').setAttribute('aria-pressed',snd);
   try{localStorage.setItem('flipclock',JSON.stringify(set))}catch{}
