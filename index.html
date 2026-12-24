@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -52,7 +52,10 @@ nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
 #bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--shelf),0 0 0 6px #ffd257}
 button{min-height:44px;padding:0 16px;border:2px solid var(--btn);border-radius:22px;background:none;color:var(--btn);font:inherit;font-weight:700;cursor:pointer}
 button[aria-pressed=true]{background:var(--btn);color:var(--ink)}
-button:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
+select{appearance:none;min-height:44px;padding:0 36px 0 16px;border:2px solid var(--btn);border-radius:22px;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232c170c' stroke-width='2'/%3E%3C/svg%3E") right 15px center no-repeat var(--btn)}
+option{background:#fff3e2;color:#2c170c}
+button:focus-visible,select:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
 #date .f::after{height:1px;inset:50% 0 auto}
 @media(orientation:portrait){footer{flex:.55 0 auto}main{flex:1 0 auto}}
 #bspin{background:#ffd257;border-color:#ffd257;color:var(--ink)}
@@ -75,14 +78,14 @@ footer>div{transition:opacity .4s}
 <footer><div><h1>パタパタ時計</h1>
 <div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div></div>
 <nav aria-label="表示の設定">
-<button id="bspin">パタパタする</button><button id="b24">24時間</button><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
+<button id="bspin">パタパタする</button><select id="hfmt" aria-label="時刻の表し方"><option value="24">24時間</option><option value="ja">午前/午後</option><option value="en">AM/PM</option></select><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
 </nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きと「パタパタする」ボタンを省いています。</p></div></footer>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i),room=$('room');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let set={h24:true,sec:true,bg:'retro'};
+let set={h24:true,en:false,sec:true,bg:'retro'};
 try{set={...set,...JSON.parse(localStorage.getItem('flipclock')||'{}')}}catch{}
 let snd=false,ac=null,buf=null;
 
@@ -175,7 +178,7 @@ function face(id,d,back=0){
     case'hh':return set.h24?two(h):String(h%12||12);
     case'mm':return two(mod(d.getMinutes()-back,60));
     case'ss':return two(mod(d.getSeconds()-back,60));
-    case'ap':return mod((d.getHours()<12?0:1)-back,2)?'午後':'午前';
+    case'ap':return mod((d.getHours()<12?0:1)-back,2)?(set.en?'PM':'午後'):(set.en?'AM':'午前');
     case'mo':return mod(d.getMonth()-back,12)+1+'月';
     case'dd':return mod(d.getDate()-1-back,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())+1+'日';
     case'wd':return'日月火水木金土'[mod(d.getDay()-back,7)]+'曜日';
@@ -214,11 +217,11 @@ $('bspin').onclick=spin;
 function apply(){
   paint();
   $('ss').hidden=!set.sec;$('ap').hidden=set.h24;$('clock').classList.toggle('two',!set.sec);
-  $('b24').setAttribute('aria-pressed',set.h24);$('bsec').setAttribute('aria-pressed',set.sec);$('bsnd').setAttribute('aria-pressed',snd);
+  $('hfmt').value=set.h24?'24':set.en?'en':'ja';$('bsec').setAttribute('aria-pressed',set.sec);$('bsnd').setAttribute('aria-pressed',snd);
   try{localStorage.setItem('flipclock',JSON.stringify(set))}catch{}
   render();
 }
-$('b24').onclick=()=>{set.h24=!set.h24;apply()};
+$('hfmt').onchange=e=>{const v=e.target.value;set.h24=v==='24';if(!set.h24)set.en=v==='en';apply()};
 $('bsec').onclick=()=>{set.sec=!set.sec;apply()};
 $('bsnd').onclick=()=>{snd=!snd;try{ac??=new AudioContext();ac.resume()}catch{snd=false}apply()};
 $('bfull').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await room.requestFullscreen()}catch{$('bfull').textContent='全画面にできません'}};
