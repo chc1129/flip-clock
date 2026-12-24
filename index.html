@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロなオレンジ色の置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。24時間/12時間、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -42,7 +42,7 @@ main{background:50% 25%/cover no-repeat;flex:1;display:flex;align-items:flex-end
  background:linear-gradient(#a89f92,#5d564d) 0 0/3cqw 100% no-repeat,linear-gradient(#a89f92,#5d564d) 100% 0/3cqw 100% no-repeat}
 footer{position:relative;background:var(--shelf);border-top:16px solid var(--edge);padding:22px 16px 26px;color:#fff3e2}
 footer::before{content:"";position:absolute;top:-16px;height:10px;left:50%;width:min(84%,900px);transform:translateX(-50%);background:rgb(0 0 0/.28);border-radius:0 0 50% 50%}
-footer>div{max-width:1040px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer>div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
 nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
 #bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
@@ -55,11 +55,14 @@ button[aria-pressed=true]{background:var(--btn);color:var(--ink)}
 button:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
 #date .f::after{height:1px;inset:50% 0 auto}
 @media(orientation:portrait){footer{flex:.55 0 auto}main{flex:1 0 auto}}
+#bspin{background:#ffd257;border-color:#ffd257;color:var(--ink)}
+#bspin:active{transform:translateY(2px)}
+#bspin[aria-disabled]{opacity:.6;cursor:default}
 #note{display:none;margin:0;flex-basis:100%;font-size:14px}
 #room:fullscreen{overflow:auto}
 #room.idle{cursor:none}#room.idle footer>div{opacity:0}
 footer>div{transition:opacity .4s}
-@media(prefers-reduced-motion:reduce){#note{display:block}footer>div{transition:none}}
+@media(prefers-reduced-motion:reduce){#note{display:block}#bspin{display:none}footer>div{transition:none}}
 </style></head><body>
 <div id="room">
 <main><div id="clock" role="timer" aria-live="off">
@@ -72,8 +75,8 @@ footer>div{transition:opacity .4s}
 <footer><div><h1>パタパタ時計</h1>
 <div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div></div>
 <nav aria-label="表示の設定">
-<button id="b24">24時間</button><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
-</nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きを省いています。</p></div></footer>
+<button id="bspin">パタパタする</button><button id="b24">24時間</button><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
+</nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きと「パタパタする」ボタンを省いています。</p></div></footer>
 </div>
 <script>
 {
@@ -140,7 +143,7 @@ for(const id of['hh','mm','ss','ap','mo','dd','wd']){
   const p=[...el.children];
   flaps[id]={p,t:p.map(x=>x.firstChild),v:null,an:[]};
 }
-function show(id,v){
+function show(id,v,rate=1){
   const f=flaps[id],old=f.v;
   if(v===old)return false;
   f.v=v;f.an.forEach(a=>a.cancel());f.an=[];
@@ -152,25 +155,62 @@ function show(id,v){
   const a=f.p[2].animate([{transform:P+'rotateX(0)',filter:'brightness(1)',visibility:'visible'},{transform:P+'rotateX(-90deg)',filter:'brightness(.45)',visibility:'visible'}],{duration:210,easing:'cubic-bezier(.5,0,.9,.6)'});
   const b=f.p[3].animate([{transform:P+'rotateX(90deg)',filter:'brightness(1.5)',visibility:'visible'},{transform:P+'rotateX(0)',filter:'brightness(1)',visibility:'visible',offset:.62},{transform:P+'rotateX(14deg)',visibility:'visible',offset:.8},{transform:P+'rotateX(0)',visibility:'visible'}],{duration:300,delay:210,easing:'linear'});
   b.onfinish=()=>{lo.textContent=v};
+  a.playbackRate=b.playbackRate=rate;
   f.an=[a,b];
   return true;
 }
-function clack(vol){
+function clack(vol,wait=.38){
   if(!snd||!ac)return;
   if(!buf){buf=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.14))}
   const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=buf;q.type='bandpass';q.frequency.value=1700;q.Q.value=.8;g.gain.value=vol;
-  s.connect(q).connect(g).connect(ac.destination);s.start(ac.currentTime+.38);
+  s.connect(q).connect(g).connect(ac.destination);s.start(ac.currentTime+wait);
 }
 const two=n=>String(n).padStart(2,'0');
+const mod=(n,m)=>(n%m+m)%m;
+// 板idの、現在よりback枚前の文字(back=0なら現在)
+function face(id,d,back=0){
+  const h=mod(d.getHours()-back,24);
+  switch(id){
+    case'hh':return set.h24?two(h):String(h%12||12);
+    case'mm':return two(mod(d.getMinutes()-back,60));
+    case'ss':return two(mod(d.getSeconds()-back,60));
+    case'ap':return mod((d.getHours()<12?0:1)-back,2)?'午後':'午前';
+    case'mo':return mod(d.getMonth()-back,12)+1+'月';
+    case'dd':return mod(d.getDate()-1-back,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())+1+'日';
+    case'wd':return'日月火水木金土'[mod(d.getDay()-back,7)]+'曜日';
+  }
+}
+let spinning=0;
 function render(){
-  const d=new Date(),h=d.getHours(),m=d.getMinutes();
-  const big=[show('hh',set.h24?two(h):String(h%12||12)),show('mm',two(m)),show('ap',h<12?'午前':'午後'),show('mo',d.getMonth()+1+'月'),show('dd',d.getDate()+'日'),show('wd','日月火水木金土'[d.getDay()]+'曜日')].some(Boolean);
-  const s=show('ss',two(d.getSeconds()));
+  if(spinning)return;
+  const d=new Date();
+  const big=['hh','mm','ap','mo','dd','wd'].map(id=>show(id,face(id,d))).some(Boolean);
+  const s=show('ss',face('ss',d));
   if(big)clack(.9);else if(s)clack(.35);
-  const l=`${d.getMonth()+1}月${d.getDate()}日 ${h}時${m}分`;
+  const l=`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}時${d.getMinutes()}分`;
   if($('clock').ariaLabel!==l)$('clock').ariaLabel=l;
 }
+// 全部の板を一斉にめくり、1枚ずつ順に現在の表示で止める
+const spins={mo:22,dd:25,ap:27,wd:28,hh:31,mm:34,ss:37},slow=[380,270,190,130];
+function spin(){
+  if(spinning)return;
+  $('bspin').setAttribute('aria-disabled','true');
+  for(const id in spins){
+    if($(id).hidden)continue;
+    spinning++;
+    let left=spins[id];
+    const step=()=>{
+      left--;
+      const gap=slow[left]||90;
+      if(show(id,face(id,new Date(),left),510/gap))clack(left?.22:.8,gap*.0007);
+      if(left)return setTimeout(step,gap);
+      setTimeout(()=>{if(!--spinning){$('bspin').removeAttribute('aria-disabled');render()}},gap);
+    };
+    setTimeout(step,Math.random()*80);
+  }
+}
+$('bspin').onclick=spin;
 function apply(){
   paint();
   $('ss').hidden=!set.sec;$('ap').hidden=set.h24;$('clock').classList.toggle('two',!set.sec);
