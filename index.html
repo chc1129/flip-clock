@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロな置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フチの色は9色、フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロな置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)と、朝・昼・夕方・夜で自動的に変わるモード。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フチの色は9色、フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DotGothic16&family=Inter:wght@700&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho:wght@700&family=Yusei+Magic&display=swap&text=0123456789%E6%9C%88%E6%97%A5%E6%9B%9C%E7%81%AB%E6%B0%B4%E6%9C%A8%E9%87%91%E5%9C%9F%E5%8D%88%E5%89%8D%E5%BE%8CAMP">
@@ -49,7 +49,8 @@ h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
 nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
 #bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 #bg p{margin:0}
-#bgs button{width:50px;padding:0;border-radius:10px;background:50% 60%/cover no-repeat;--tile:22px}
+#bgs button{width:46px;padding:0;border-radius:10px;background:50% 60%/cover no-repeat;--tile:22px}
+#bg-auto{color:#fff;font-size:14px;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 #bgs button.retro{background:radial-gradient(closest-side circle,transparent 0 35%,var(--ring) 35% 55%,transparent 55% 74%,var(--ring) 74% 94%,transparent 94%) 50% 50%/22px 22px var(--wall)}
 #bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--shelf),0 0 0 6px #ffd257}
 button{min-height:44px;padding:0 16px;border:2px solid var(--btn);border-radius:22px;background:none;color:var(--btn);font:inherit;font-weight:700;cursor:pointer}
@@ -61,7 +62,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #ffd257;outline-offs
 #date .f::after{height:1px;inset:50% 0 auto}
 @media(min-width:1241px) and (max-width:1699px){#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media(max-width:1240px){#clock{--foot:178px}footer>div,nav,#bg,#bgs{justify-content:center}}
-@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#bgs{gap:6px}#bgs button{width:46px}select{padding:0 30px 0 12px;background-position:right 11px center}}
+@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#bgs{gap:5px;flex-wrap:nowrap}#bgs button{width:42px}select{padding:0 30px 0 12px;background-position:right 11px center}}
 @media(max-height:500px){#clock{width:min(100%,108vh)}#clock.two{width:min(100%,86vh)}#room{grid-template-rows:18vh auto minmax(min-content,1fr)}}
 #bspin{background:#ffd257;border-color:#ffd257;color:var(--ink)}
 #bspin:active{transform:translateY(2px)}
@@ -105,7 +106,29 @@ const bloom=(x,y,k,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${
 const twig=(flip)=>{
   const pts=[[40,70],[110,92],[180,84],[250,120],[320,112],[390,140],[455,128],[520,150],[90,190],[130,260],[150,340],[110,420],[60,150],[215,60],[345,75],[480,95],[60,300],[170,200]];
   return `<g transform="${flip?'translate(1600 0) scale(-1 1)':''}"><path fill="none" stroke="#5b3a31" stroke-linecap="round" stroke-width="20" d="M-20 40C120 70 200 100 330 110"/><path fill="none" stroke="#5b3a31" stroke-linecap="round" stroke-width="9" d="M300 108C390 112 450 140 540 138M40 60C110 160 140 240 130 420M180 90C230 70 260 60 300 48"/>${pts.map(([x,y])=>many(3,()=>bloom(x+rnd(-26,26),y+rnd(-24,24),rnd(.7,1.15),rnd(0,72)))).join('')}</g>`};
+// 時間で変わる背景: 同じ町の景色を、時間帯ごとの色で描き分ける
+const house=(x,y,w,h,wall,roof,win)=>`<path fill="${wall}" d="M${x} ${y-h}h${w}v${h}h-${w}z"/><path fill="${roof}" d="M${x-14} ${y-h}l${w/2+14}-${w*.42} ${w/2+14} ${w*.42}z"/>${[[.16,.2],[.58,.2],[.16,.58]].map(([a,b])=>`<rect x="${x+w*a}" y="${y-h+h*b}" width="${w*.26}" height="${h*.22}" fill="${win}"/>`).join('')}<rect x="${x+w*.6}" y="${y-h*.44}" width="${w*.24}" height="${h*.44}" fill="${roof}"/>`;
+const tree=(x,y,k,c,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="${d}" d="M-6-50H6V0H-6z"/><circle cy="-85" r="46" fill="${c}"/><path fill="${d}" opacity=".35" d="M12-129a46 46 0 0 1-40 82A46 46 0 0 0 12-129z"/></g>`;
+const town=t=>()=>grad('s',...t.sky)+sky+t.up()+
+  `<path fill="${t.far}" d="M0 560C160 420 330 400 520 520S900 600 1120 500 1460 380 1600 470V900H0z"/><path fill="${t.near}" d="M0 700C220 610 420 650 700 720S1300 620 1600 690V900H0z"/>`+
+  house(20,790,120,120,t.wall,t.roof[0],t.win)+house(165,815,95,90,t.wall,t.roof[1],t.win)+house(1345,810,95,95,t.wall,t.roof[1],t.win)+house(1465,790,115,130,t.wall,t.roof[0],t.win)+
+  tree(150,800,.8,t.leaf,t.trunk)+tree(290,830,1,t.leaf,t.trunk)+tree(1325,825,1,t.leaf,t.trunk)+tree(1452,815,.7,t.leaf,t.trunk);
+const times=[
+ {from:5,name:'朝',shelf:'#6d4a3c',edge:'#9a6d58',draw:town({sky:['#8fc3e6','#ffd9c4','#fff0cf'],far:'#a9c3b4',near:'#8fbf86',wall:'#fff6e6',roof:['#d9785c','#7f93b0'],win:'#a8cfe0',leaf:'#6fae72',trunk:'#4d6650',
+  up:()=>'<circle cx="560" cy="150" r="120" fill="#fff3c4" opacity=".55"/><circle cx="560" cy="150" r="78" fill="#ffdf7e"/>'+cloud(860,70,1.4,'#fff')+cloud(1300,190,1.2,'#fff4ec')+cloud(60,230,1.3,'#fff4ec')})},
+ {from:10,name:'昼',shelf:'#7a4f2c',edge:'#a87443',draw:town({sky:['#2f9be0','#7cc8f0','#d3effa'],far:'#7dbb93',near:'#5da653',wall:'#ffffff',roof:['#d8523a','#3f6fa8'],win:'#8cc6e6',leaf:'#3f9148',trunk:'#2f5c36',
+  up:()=>'<circle cx="800" cy="92" r="66" fill="#fff1a0"/>'+cloud(480,90,1.3,'#fff')+cloud(990,60,1.5,'#fff')+cloud(1340,230,1.4,'#fff')+cloud(20,180,1.6,'#fff')})},
+ {from:16,name:'夕方',shelf:'#57303a',edge:'#824a50',draw:town({sky:['#5b4a94','#e0697a','#ffb469'],far:'#a4567a',near:'#74406b',wall:'#e9a58c',roof:['#7d2f4c','#4d3568'],win:'#ffe08a',leaf:'#5b3360',trunk:'#3c2348',
+  up:()=>'<circle cx="1040" cy="150" r="96" fill="#ffe2a0"/>'+cloud(480,80,1.3,'#f08a8a')+cloud(900,170,1.2,'#ff9f7e')+cloud(1330,240,1.3,'#ff9f7e')+cloud(40,170,1.5,'#d9698a')})},
+ {from:19,name:'夜',shelf:'#20243a',edge:'#383e60',draw:town({sky:['#0c1238','#1b2760','#3a4684'],far:'#26356b',near:'#182450',wall:'#3b4675',roof:['#222a55','#1a2146'],win:'#ffd772',leaf:'#1f3560',trunk:'#101a3c',
+  up:()=>many(130,()=>`<circle cx="${rnd(0,1600)}" cy="${rnd(0,470)}" r="${rnd(.8,2.8)}" fill="#fff" opacity="${rnd(.45,1)}"/>`)+'<circle cx="1040" cy="110" r="62" fill="#fff0bd"/><g fill="#e8d595"><circle cx="1020" cy="96" r="13"/><circle cx="1058" cy="126" r="9"/><circle cx="1050" cy="84" r="6"/></g>'})}
+];
+// 5時から朝、10時から昼、16時から夕方、19時から翌5時まで夜
+const timeOf=h=>times.findLast(t=>h>=t.from)||times.at(-1);
+const asImg=draw=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">${draw()}</svg>`)}")`;
+let shown;
 const scenes=[
+ {id:'auto',name:'時間で変わる',label:'自動',draw:()=>'<path fill="#ffc27a" d="M0 0h534v900H0z"/><path fill="#4fb0e6" d="M533 0h534v900H533z"/><path fill="#1b2760" d="M1066 0h534v900h-534z"/>'},
  {id:'retro',name:'レトロ'},
  {id:'sunset',name:'夕暮れの海',shelf:'#43274b',edge:'#6d4168',draw:()=>grad('s','#3a3a78','#8a4b8c','#e2728a','#ffc08a')+grad('w','#a8557f','#3b2f66')+sky+
   '<circle cx="1090" cy="150" r="92" fill="#ffe6ad"/>'+cloud(120,120,1.7,'#f29aa0')+cloud(860,150,1.5,'#f7a79c')+cloud(1270,250,1.4,'#f5a59c')+cloud(520,60,1.1,'#b8649a')+cloud(-60,330,1.5,'#ffc0a0')+
@@ -128,18 +151,21 @@ const scenes=[
   '<g fill="#6b452d">'+many(17,i=>`<rect x="${i*100-4}" width="8" height="900"/>`)+many(7,i=>`<rect y="${i*140+20}" width="1600" height="8"/>`)+'</g><g fill="#4a2e1e">'+many(3,i=>`<rect x="${i*800-22}" width="44" height="900"/>`)+'<rect width="1600" height="24"/></g>'}
 ];
 for(const c of scenes){
-  if(c.draw)c.img=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">${c.draw()}</svg>`)}")`;
+  if(c.draw)c.img=asImg(c.draw);
   const b=c.btn=document.createElement('button');
   b.id='bg-'+c.id;b.title=c.name;b.setAttribute('aria-label',c.name);
   if(c.img)b.style.backgroundImage=c.img;else b.className='retro';
+  if(c.label)b.textContent=c.label;
   b.onclick=()=>{set.bg=c.id;apply()};
   $('bgs').append(b);
 }
 function paint(){
   const c=scenes.find(x=>x.id===set.bg)||scenes[0],m=document.querySelector('main');
-  m.className=c.img?'':'retro';m.style.backgroundImage=c.img||'';
-  for(const k of['shelf','edge'])c[k]?room.style.setProperty('--'+k,c[k]):room.style.removeProperty('--'+k);
-  $('bgname').textContent=c.name;
+  const v=shown=c.id==='auto'?timeOf(new Date().getHours()):c;
+  if(v.from!==undefined)v.img??=asImg(v.draw);
+  m.className=v.img?'':'retro';m.style.backgroundImage=v.img||'';
+  for(const k of['shelf','edge'])v[k]?room.style.setProperty('--'+k,v[k]):room.style.removeProperty('--'+k);
+  $('bgname').textContent=v===c?c.name:`${c.name}(${v.name})`;
   for(const x of scenes)x.btn.setAttribute('aria-pressed',x===c);
 }
 
@@ -222,6 +248,7 @@ let spinning=0;
 function render(){
   if(spinning)return;
   const d=new Date();
+  if(set.bg==='auto'&&shown!==timeOf(d.getHours()))paint();
   const big=['hh','mm','ap','mo','dd','wd'].map(id=>show(id,face(id,d))).some(Boolean);
   const s=show('ss',face('ss',d));
   if(big)clack(.9);else if(s)clack(.35);
