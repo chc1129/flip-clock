@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>パタパタ時計</title>
-<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロな置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)と、朝・昼・夕方・夜で自動的に変わるモード。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フチの色は9色、フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
+<meta name="description" content="今の時刻をパタパタとめくれる板で表示する時計。昭和レトロな置き時計が棚に載った見た目で、時・分・秒と日付・曜日が切り替わる。背景は6種類(レトロ、夕暮れの海、星空、雪の日、桜、障子)と、朝・昼・夕方・夜で自動的に変わるモード、好きな色の単色、自分の画像。「パタパタする」ボタンで全部の板が一斉にめくれて現在時刻で止まる。フチの色は9色、フォントは7種類。24時間、午前/午後、AM/PMの表示、秒表示、音、全画面を選べる。別名: フリップクロック、反転フラップ式時計、flip clock, split-flap clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DotGothic16&family=Inter:wght@700&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho:wght@700&family=Yusei+Magic&display=swap&text=0123456789%E6%9C%88%E6%97%A5%E6%9B%9C%E7%81%AB%E6%B0%B4%E6%9C%A8%E9%87%91%E5%9C%9F%E5%8D%88%E5%89%8D%E5%BE%8CAMP">
@@ -44,25 +44,28 @@ main{background:50% 25%/cover no-repeat;grid-row:1/3;display:grid;grid-template-
  background:linear-gradient(#a89f92,#5d564d) 0 0/3cqw 100% no-repeat,linear-gradient(#a89f92,#5d564d) 100% 0/3cqw 100% no-repeat}
 footer{position:relative;background:var(--shelf);border-top:16px solid var(--edge);padding:22px 16px 26px;color:#fff3e2}
 footer::before{content:"";position:absolute;top:-16px;height:10px;left:50%;width:min(84%,900px);transform:translateX(-50%);background:rgb(0 0 0/.28);border-radius:0 0 50% 50%}
-footer>div{max-width:1600px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer>div{max-width:1600px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
-nav,#bgs{display:flex;flex-wrap:wrap;gap:8px}
-#bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+nav,#bgs{display:flex;flex-wrap:wrap;gap:6px}
+#bg{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 #bg p{margin:0}
-#bgs button{width:46px;padding:0;border-radius:10px;background:50% 60%/cover no-repeat;--tile:22px}
-#bg-auto{color:#fff;font-size:14px;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+#bg input{position:absolute;right:88px;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+#msg{margin:0;flex-basis:100%;text-align:center;font-size:15px}#msg:empty{display:none}
+#bfull svg{display:block}
+#bgs button{width:42px;padding:0;border-radius:10px;background:50% 60%/cover no-repeat;--tile:22px}
+#bgs .lab{color:#fff;font-size:13px;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 #bgs button.retro{background:radial-gradient(closest-side circle,transparent 0 35%,var(--ring) 35% 55%,transparent 55% 74%,var(--ring) 74% 94%,transparent 94%) 50% 50%/22px 22px var(--wall)}
 #bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--shelf),0 0 0 6px #ffd257}
 button{min-height:44px;padding:0 16px;border:2px solid var(--btn);border-radius:22px;background:none;color:var(--btn);font:inherit;font-weight:700;cursor:pointer}
 button[aria-pressed=true]{background:var(--btn);color:var(--ink)}
-select{appearance:none;min-height:44px;padding:0 36px 0 16px;border:2px solid var(--btn);border-radius:22px;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232c170c' stroke-width='2'/%3E%3C/svg%3E") right 15px center no-repeat var(--btn)}
+select{appearance:none;min-height:44px;padding:0 30px 0 13px;border:2px solid var(--btn);border-radius:22px;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232c170c' stroke-width='2'/%3E%3C/svg%3E") right 12px center no-repeat var(--btn)}
 option{background:#fff3e2;color:#2c170c}
 button:focus-visible,select:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
 #date .f::after{height:1px;inset:50% 0 auto}
 @media(min-width:1241px) and (max-width:1699px){#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media(max-width:1240px){#clock{--foot:178px}footer>div,nav,#bg,#bgs{justify-content:center}}
-@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#bgs{gap:5px;flex-wrap:nowrap}#bgs button{width:42px}select{padding:0 30px 0 12px;background-position:right 11px center}}
+@media(max-width:700px){#clock{--foot:215px}footer{padding-block:18px 16px}footer>div{gap:12px}#bg p,h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}nav{gap:8px}#bg{width:100%}#bgs{gap:5px;flex-wrap:nowrap;width:100%;max-width:420px}#bgs button{flex:1}select{padding:0 30px 0 12px;background-position:right 11px center}}
 @media(max-height:500px){#clock{width:min(100%,108vh)}#clock.two{width:min(100%,86vh)}#room{grid-template-rows:18vh auto minmax(min-content,1fr)}}
 #bspin{background:#ffd257;border-color:#ffd257;color:var(--ink)}
 #bspin:active{transform:translateY(2px)}
@@ -82,10 +85,10 @@ footer>div{transition:opacity .4s}
  <div class="feet"><i></i><i></i></div>
 </div></main>
 <footer><div><h1>パタパタ時計</h1>
-<div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div></div>
+<div id="bg"><p>背景: <span id="bgname">レトロ</span></p><div id="bgs" role="group" aria-label="背景を選ぶ"></div><input type="color" id="pickcolor" tabindex="-1" aria-label="背景の色"><input type="file" id="pickimg" accept="image/*" tabindex="-1" aria-label="背景にする画像"></div>
 <nav aria-label="表示の設定">
-<button id="bspin">パタパタする</button><select id="fcase" aria-label="フチの色"></select><select id="hfmt" aria-label="時刻の表し方"><option value="24">24時間</option><option value="ja">午前/午後</option><option value="en">AM/PM</option></select><select id="ffont" aria-label="数字のフォント"></select><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull">全画面</button>
-</nav><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きと「パタパタする」ボタンを省いています。</p></div></footer>
+<button id="bspin">パタパタする</button><select id="fcase" aria-label="フチの色"></select><select id="hfmt" aria-label="時刻の表し方"><option value="24">24時間</option><option value="ja">午前/午後</option><option value="en">AM/PM</option></select><select id="ffont" aria-label="数字のフォント"></select><button id="bsec">秒</button><button id="bsnd">音</button><button id="bfull" aria-label="全画面" title="全画面"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 6.5V2h4.5M11.5 2H16v4.5M16 11.5V16h-4.5M6.5 16H2v-4.5"/></svg></button>
+</nav><p id="msg" role="status"></p><p id="note">端末の「動きを減らす」設定がオンのため、めくる動きと「パタパタする」ボタンを省いています。</p></div></footer>
 </div>
 <script>
 {
@@ -125,6 +128,33 @@ const times=[
 ];
 // 5時から朝、10時から昼、16時から夕方、19時から翌5時まで夜
 const timeOf=h=>times.findLast(t=>h>=t.from)||times.at(-1);
+// 自分の画像: 端末の中(IndexedDB)にだけ保存し、どこにも送らない
+let mine=null;
+const store=(mode,f)=>new Promise((ok,ng)=>{
+  const o=indexedDB.open('flipclock',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('bg');o.onerror=()=>ng(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction('bg',mode),q=f(t.objectStore('bg'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=t.onabort=()=>ng(t.error)};
+});
+const say=t=>{$('msg').textContent=t};
+function useMine(blob){if(mine)URL.revokeObjectURL(mine);mine=URL.createObjectURL(blob)}
+async function takeImage(file){
+  if(!file)return;
+  const u=URL.createObjectURL(file);let blob;
+  try{
+    const im=new Image();im.src=u;await im.decode();
+    const k=Math.min(1,2560/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    blob=await new Promise(f=>c.toBlob(f,'image/jpeg',.88));
+    if(!blob)throw 0;
+  }catch{say('この画像は読み込めませんでした。JPEGかPNGの画像で試してください。');return}
+  finally{URL.revokeObjectURL(u)}
+  useMine(blob);say('');set.bg='image';apply();
+  try{await store('readwrite',s=>s.put(blob,'image'))}catch{say('この画像は保存できなかったため、ページを閉じると元に戻ります。')}
+}
+$('pickimg').onchange=e=>{takeImage(e.target.files[0]);e.target.value=''};
+$('pickcolor').oninput=e=>{set.color=e.target.value;set.bg='solid';apply()};
+const solid=()=>/^#[0-9a-f]{6}$/i.test(set.color)?set.color:'#e8b04a';
 const asImg=draw=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">${draw()}</svg>`)}")`;
 let shown;
 const scenes=[
@@ -149,21 +179,31 @@ const scenes=[
   '<g fill="#8fa38a" opacity=".38"><path d="M1330 900C1350 640 1340 420 1385 60l14 2C1362 430 1372 650 1352 900z"/>'+
   [[1385,120,-28],[1380,190,30],[1368,280,-24],[1362,360,34],[1356,470,-30],[1352,560,28]].map(([x,y,a])=>many(3,i=>`<path transform="translate(${x} ${y}) rotate(${a+(a>0?1:-1)*(38+i*26)})" d="M0 0C14-40 14-90 0-150-14-90-14-40 0 0z"/>`)).join('')+'</g>'+
   '<g fill="#6b452d">'+many(17,i=>`<rect x="${i*100-4}" width="8" height="900"/>`)+many(7,i=>`<rect y="${i*140+20}" width="1600" height="8"/>`)+'</g><g fill="#4a2e1e">'+many(3,i=>`<rect x="${i*800-22}" width="44" height="900"/>`)+'<rect width="1600" height="24"/></g>'}
+  ,{id:'solid',name:'単色',label:'単色',hint:'もう一度押すと色を変えられます',pick(){$('pickcolor').value=solid();$('pickcolor').click()},ready:()=>set.color,
+   get color(){return solid()},get shelf(){return`color-mix(in srgb,${solid()} 32%,#17120f)`},get edge(){return`color-mix(in srgb,${solid()} 52%,#17120f)`}},
+ {id:'image',name:'画像',label:'画像',hint:'もう一度押すと画像を選び直せます',shelf:'#2c2926',edge:'#4a4540',pick(){$('pickimg').click()},ready:()=>mine,get img(){return mine&&`url("${mine}")`},wait:true}
 ];
 for(const c of scenes){
   if(c.draw)c.img=asImg(c.draw);
   const b=c.btn=document.createElement('button');
-  b.id='bg-'+c.id;b.title=c.name;b.setAttribute('aria-label',c.name);
-  if(c.img)b.style.backgroundImage=c.img;else b.className='retro';
-  if(c.label)b.textContent=c.label;
-  b.onclick=()=>{set.bg=c.id;apply()};
+  b.id='bg-'+c.id;b.title=c.hint?`${c.name}(${c.hint})`:c.name;b.setAttribute('aria-label',c.name);
+  if(c.img)b.style.backgroundImage=c.img;else if(c.id==='retro')b.className='retro';
+  if(c.label){b.textContent=c.label;b.classList.add('lab')}
+  b.onclick=()=>{
+    say('');
+    // 単色と画像は、初めてのときと、選んだ状態でもう一度押したときに選ぶ画面を開く
+    const again=set.bg===c.id,ready=!c.pick||c.ready();
+    if(!c.wait||ready){set.bg=c.id;apply()}
+    if(c.pick&&(again||!ready))c.pick();
+  };
   $('bgs').append(b);
 }
 function paint(){
-  const c=scenes.find(x=>x.id===set.bg)||scenes[0],m=document.querySelector('main');
+  const c=scenes.find(x=>x.id===set.bg)||scenes.find(x=>x.id==='retro'),m=document.querySelector('main');
   const v=shown=c.id==='auto'?timeOf(new Date().getHours()):c;
   if(v.from!==undefined)v.img??=asImg(v.draw);
-  m.className=v.img?'':'retro';m.style.backgroundImage=v.img||'';
+  m.className=v.id==='retro'?'retro':'';m.style.backgroundImage=v.img||'';m.style.backgroundColor=v.color||'';m.style.backgroundPosition=v.wait?'center':'';
+  $('bg-solid').style.background=solid();$('bg-image').style.background=mine?`center/cover url("${mine}")`:'#5d5750';
   for(const k of['shelf','edge'])v[k]?room.style.setProperty('--'+k,v[k]):room.style.removeProperty('--'+k);
   $('bgname').textContent=v===c?c.name:`${c.name}(${v.name})`;
   for(const x of scenes)x.btn.setAttribute('aria-pressed',x===c);
@@ -285,14 +325,15 @@ function apply(){
 $('hfmt').onchange=e=>{const v=e.target.value;set.h24=v==='24';if(!set.h24)set.en=v==='en';apply()};
 $('bsec').onclick=()=>{set.sec=!set.sec;apply()};
 $('bsnd').onclick=()=>{snd=!snd;try{ac??=new AudioContext();ac.resume()}catch{snd=false}apply()};
-$('bfull').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await room.requestFullscreen()}catch{$('bfull').textContent='全画面にできません'}};
+$('bfull').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await room.requestFullscreen()}catch{say('このブラウザでは全画面にできませんでした。')}};
 if(!document.fullscreenEnabled)$('bfull').hidden=true;
 let idle;
 function wake(){room.classList.remove('idle');clearTimeout(idle);if(document.fullscreenElement)idle=setTimeout(()=>room.classList.add('idle'),3000)}
-document.addEventListener('fullscreenchange',()=>{$('bfull').textContent=document.fullscreenElement?'全画面を終わる':'全画面';wake()});
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'全画面を終わる':'全画面';$('bfull').title=t;$('bfull').ariaLabel=t;$('bfull').setAttribute('aria-pressed',!!document.fullscreenElement);wake()});
 for(const e of['pointermove','pointerdown','keydown'])document.addEventListener(e,wake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 apply();
+store('readonly',s=>s.get('image')).then(b=>{if(b&&!mine){useMine(b);paint()}else if(!b&&!mine&&set.bg==='image'){set.bg='retro';paint()}}).catch(()=>{if(!mine&&set.bg==='image'){set.bg='retro';paint()}});
 (function tick(){setTimeout(()=>{render();tick()},1000-Date.now()%1000+4)})();
 }
 </script></body></html>
